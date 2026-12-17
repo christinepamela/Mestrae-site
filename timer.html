@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>Comfort Timer — Mestrae</title>
+  <meta name="description" content="Tracks how long you have been in heels and gently reminds you when it is time to switch to flats." />
+  <meta name="theme-color" content="#1E2B2C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Comfort Timer" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/images/Favicon.png" />
+  <link rel="apple-touch-icon" href="assets/images/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1E2B2C;
+      --bone:    #F2EEE8;
+      --bone-mid:#E8E3DC;
+      --ink:     #1A1A1A;
+      --pink:    #C9A8B2;
+      --pink-bg: #F5EFF1;
+      --slate:   #5C6B6E;
+      --muted:   #7A8F87;
+      --border:  #E0DBD4;
+      --white:   #ffffff;
+      --font:    'Source Sans 3', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font); background: var(--bone); color: var(--ink); font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 48px; }
+
+    #announcement { background: var(--ink); color: var(--bone); text-align: center; padding: 10px 24px; font-size: 12px; letter-spacing: 0.08em; }
+    #announcement a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; margin-left: 6px; }
+
+    nav { background: var(--ink); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; max-width: 1280px; margin: 0 auto; padding: 0 48px; position: relative; }
+    .nav-logo { font-size: 18px; font-weight: 500; letter-spacing: 0.22em; color: var(--bone); text-transform: uppercase; }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a { font-size: 11px; letter-spacing: 0.10em; text-transform: uppercase; color: rgba(242,238,232,0.5); transition: color 0.2s; }
+    .nav-links a:hover { color: var(--bone); }
+    .nav-links a.active { color: var(--pink); }
+    .nav-cta { font-size: 11px; font-weight: 500; letter-spacing: 0.10em; text-transform: uppercase; color: var(--bone); border: 0.5px solid rgba(242,238,232,0.3); padding: 8px 18px; transition: all 0.2s; }
+    .nav-cta:hover { background: var(--bone); color: var(--ink); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .hamburger span { display: block; width: 22px; height: 1.5px; background: var(--bone); }
+
+    /* HERO */
+    .page-hero { background: var(--primary); padding: 72px 0 64px; }
+    .eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .eyebrow::before { content: ''; display: block; width: 20px; height: 1px; background: var(--muted); }
+    .page-title { font-size: clamp(32px, 4vw, 52px); font-weight: 300; color: var(--bone); line-height: 1.15; margin-bottom: 16px; }
+    .page-title em { font-style: normal; color: var(--pink); }
+    .page-subtitle { font-size: 16px; font-weight: 300; color: rgba(242,238,232,0.6); max-width: 540px; line-height: 1.8; }
+
+    /* LAYOUT */
+    .timer-section { background: var(--white); padding: 64px 0 80px; }
+    .timer-layout { display: grid; grid-template-columns: 1fr 380px; gap: 64px; align-items: start; }
+
+    /* HEIGHT PICKER */
+    .picker-label { font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .height-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+    .height-chip { background: var(--bone); border: 1px solid var(--border); font-family: var(--font); font-size: 14px; color: var(--slate); padding: 10px 18px; cursor: pointer; transition: all 0.15s; }
+    .height-chip:hover { border-color: var(--primary); color: var(--ink); }
+    .height-chip.active { background: var(--primary); border-color: var(--primary); color: var(--bone); }
+
+    /* TIMER CARD */
+    .timer-card { background: var(--bone); border: 1px solid var(--border); padding: 44px 32px 32px; text-align: center; }
+    .timer-ring-wrap { position: relative; width: 260px; height: 260px; margin: 0 auto 28px; }
+    .timer-ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: var(--bone-mid); stroke-width: 6; }
+    .ring-progress { fill: none; stroke: var(--primary); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.4s linear, stroke 0.3s; }
+    .timer-card.alert .ring-progress { stroke: var(--pink); }
+    .timer-readout { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 24px; }
+    .timer-status { font-size: 10px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .timer-card.alert .timer-status { color: #A8707F; }
+    .timer-time { font-size: 42px; font-weight: 300; color: var(--ink); letter-spacing: 0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .timer-sub { font-size: 12px; color: var(--slate); margin-top: 8px; line-height: 1.5; }
+
+    .timer-actions { display: flex; justify-content: center; gap: 12px; margin-bottom: 28px; }
+    .btn-timer { font-family: var(--font); font-size: 12px; font-weight: 500; letter-spacing: 0.10em; text-transform: uppercase; padding: 14px 36px; cursor: pointer; transition: all 0.2s; border: none; }
+    .btn-timer.primary { background: var(--primary); color: var(--bone); }
+    .btn-timer.primary:hover { opacity: 0.85; }
+    .btn-timer.ghost { background: none; border: 0.5px solid var(--border); color: var(--slate); }
+    .btn-timer.ghost:hover { border-color: var(--ink); color: var(--ink); }
+    .btn-timer.small { padding: 10px 20px; font-size: 11px; }
+
+    .timer-today { display: flex; justify-content: center; align-items: baseline; gap: 10px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--slate); }
+    .timer-today strong { font-size: 15px; font-weight: 500; color: var(--ink); }
+
+    /* ALERT */
+    .comfort-alert { display: none; background: var(--pink-bg); border-left: 3px solid var(--pink); padding: 20px 24px; margin-bottom: 24px; }
+    .comfort-alert.show { display: block; }
+    .alert-label { font-size: 10px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: #A8707F; margin-bottom: 8px; }
+    .alert-text { font-size: 14px; color: var(--slate); line-height: 1.7; margin-bottom: 16px; }
+    .alert-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* SIDEBAR */
+    .sidebar { position: sticky; top: 96px; }
+    .sidebar-card { background: var(--bone); border: 0.5px solid var(--border); padding: 28px; margin-bottom: 16px; }
+    .sidebar-title { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 16px; }
+    .window-list { list-style: none; display: flex; flex-direction: column; }
+    .window-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 0; border-top: 0.5px solid var(--border); font-size: 13px; color: var(--slate); }
+    .window-list li:first-child { border-top: none; padding-top: 0; }
+    .win-name { font-weight: 500; color: var(--ink); }
+    .win-time { text-align: right; font-size: 12px; }
+    .window-list li.active .win-name { color: var(--ink); }
+    .window-list li.active .win-name::before { content: '● '; color: var(--pink); font-size: 9px; vertical-align: 1px; }
+    .window-list li:not(.active) .win-name { color: var(--slate); font-weight: 400; }
+    .sidebar-note { font-size: 13px; color: var(--slate); line-height: 1.7; }
+    .sidebar-note p { margin-bottom: 10px; }
+    .sidebar-note p:last-child { margin-bottom: 0; }
+    .medical-note { background: var(--white); border: 0.5px solid var(--border); padding: 20px 24px; }
+    .medical-label { font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .medical-text { font-size: 13px; color: var(--slate); line-height: 1.65; }
+
+    .sound-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 0.5px solid var(--border); font-size: 13px; color: var(--slate); }
+    .sound-row input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+
+    /* TIPS */
+    .tips-section { background: var(--bone); padding: 88px 0; }
+    .section-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .section-title { font-size: clamp(26px, 3vw, 36px); font-weight: 300; color: var(--ink); line-height: 1.25; margin-bottom: 12px; }
+    .section-lead { font-size: 15px; color: var(--slate); max-width: 560px; line-height: 1.8; margin-bottom: 48px; }
+    .tips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
+    .tip { padding: 22px 0; border-top: 0.5px solid var(--border); }
+    .tip-num { font-size: 11px; font-weight: 500; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 8px; }
+    .tip-title { font-size: 16px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+    .tip-body { font-size: 14px; color: var(--slate); line-height: 1.75; }
+
+    footer { background: var(--ink); color: var(--bone); padding: 64px 0 32px; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; padding-bottom: 48px; border-bottom: 1px solid rgba(242,238,232,0.07); margin-bottom: 28px; }
+    .footer-brand { font-size: 16px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; margin-bottom: 10px; }
+    .footer-tagline { font-size: 13px; color: rgba(242,238,232,0.35); line-height: 1.7; margin-bottom: 22px; max-width: 210px; }
+    .footer-social { display: flex; gap: 14px; }
+    .footer-social a { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(242,238,232,0.35); transition: color 0.2s; }
+    .footer-social a:hover { color: var(--bone); }
+    .footer-col-title { font-size: 10px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(242,238,232,0.35); margin-bottom: 18px; }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a { font-size: 14px; color: rgba(242,238,232,0.5); transition: color 0.2s; }
+    .footer-links a:hover { color: var(--bone); }
+    .footer-links a.hl { color: var(--pink); }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .footer-copy { font-size: 12px; color: rgba(242,238,232,0.2); }
+    .footer-legal { display: flex; gap: 18px; list-style: none; }
+    .footer-legal a { font-size: 12px; color: rgba(242,238,232,0.2); }
+    .footer-legal a:hover { color: rgba(242,238,232,0.5); }
+
+    .fade-up { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1024px) {
+      .container, .nav-inner { padding: 0 32px; }
+      .timer-layout { grid-template-columns: 1fr; gap: 40px; }
+      .sidebar { position: static; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .container, .nav-inner { padding: 0 24px; }
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 28px; }
+      .timer-card { padding: 32px 20px 24px; }
+      .timer-ring-wrap { width: 230px; height: 230px; }
+      .timer-time { font-size: 36px; }
+      .tips-grid { grid-template-columns: 1fr; }
+      .btn-timer { padding: 14px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="announcement">
+  Rebuilding with purpose. Shop opening Q2 2027.
+  <a href="where-we-are.html">Read our update &rarr;</a>
+</div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Mestrae</a>
+    <ul class="nav-links">
+      <li><a href="shop.html">Shop</a></li>
+      <li><a href="shift.html">The Shift</a></li>
+      <li><a href="tools.html" class="active">Tools</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="where-we-are.html">Where We Are</a></li>
+    </ul>
+    <a href="shop.html" class="nav-cta">Shop now</a>
+    <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="fade-up">
+      <p class="eyebrow">Tools</p>
+      <h1 class="page-title">How long have you<br>been in <em>heels?</em></h1>
+      <p class="page-subtitle">Start the timer when you put your heels on. We will keep track, and gently remind you when it is time for a short break in flats.</p>
+    </div>
+  </div>
+</section>
+
+<section class="timer-section">
+  <div class="container">
+    <div class="timer-layout">
+
+      <!-- MAIN TIMER -->
+      <div>
+        <div class="comfort-alert" id="comfort-alert" role="status" aria-live="polite">
+          <div class="alert-label">Time for a break</div>
+          <p class="alert-text" id="alert-text"></p>
+          <div class="alert-actions">
+            <button class="btn-timer primary small" id="btn-break">Log a break &amp; reset</button>
+            <button class="btn-timer ghost small" id="btn-dismiss">Dismiss</button>
+          </div>
+        </div>
+
+        <div class="picker-label">What are you wearing right now?</div>
+        <div class="height-chips" id="height-chips">
+          <button class="height-chip" data-h="flat">Flats / 1.5&Prime;</button>
+          <button class="height-chip" data-h="20">2&Prime;</button>
+          <button class="height-chip active" data-h="25">2.5&Prime;</button>
+          <button class="height-chip" data-h="35">3.5&Prime;</button>
+        </div>
+
+        <div class="timer-card" id="timer-card">
+          <div class="timer-ring-wrap">
+            <svg class="timer-ring" viewBox="0 0 240 240" aria-hidden="true">
+              <circle class="ring-bg" cx="120" cy="120" r="104"/>
+              <circle class="ring-progress" id="ring-progress" cx="120" cy="120" r="104"/>
+            </svg>
+            <div class="timer-readout">
+              <div class="timer-status" id="timer-status">Ready when you are</div>
+              <div class="timer-time" id="timer-time">00:00:00</div>
+              <div class="timer-sub" id="timer-sub">Comfort reminder at 2 hours</div>
+            </div>
+          </div>
+          <div class="timer-actions">
+            <button class="btn-timer primary" id="btn-toggle">Start</button>
+            <button class="btn-timer ghost" id="btn-reset">Reset</button>
+          </div>
+          <div class="timer-today"><span>Today in heels</span><strong id="today-total">0 min</strong></div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <div class="sidebar-card">
+          <div class="sidebar-title">Your comfortable window</div>
+          <ul class="window-list" id="window-list">
+            <li data-h="flat"><span class="win-name">Flats / 1.5&Prime;</span><span class="win-time">All day &middot; break every 3 hours</span></li>
+            <li data-h="20"><span class="win-name">2&Prime; heels</span><span class="win-time">Up to 3 hours at a time</span></li>
+            <li data-h="25" class="active"><span class="win-name">2.5&Prime; heels</span><span class="win-time">Up to 2 hours at a time</span></li>
+            <li data-h="35"><span class="win-name">3.5&Prime; heels</span><span class="win-time">Up to 1&ndash;2 hours at a time</span></li>
+          </ul>
+          <div class="sound-row">
+            <label for="sound-toggle">Gentle chime when it&rsquo;s time</label>
+            <input type="checkbox" id="sound-toggle" checked />
+          </div>
+        </div>
+        <div class="sidebar-card sidebar-note">
+          <div class="sidebar-title">How it works</div>
+          <p>The timer counts your time in heels and reminds you to take a break a little before discomfort usually sets in. The higher the heel, the sooner the reminder.</p>
+          <p>It keeps counting if you lock your phone or switch apps. Reset it when you change into flats, and start it again when you change back.</p>
+        </div>
+        <div class="medical-note">
+          <div class="medical-label">A note on medical conditions</div>
+          <div class="medical-text">Mestrae is not a medical or orthopaedic shoe, and this timer is general guidance, not medical advice. Comfort also depends on fit, the surface you walk on, and how used to heels you are. If you have bunions, plantar fasciitis, back pain, or another foot or back condition, please follow the advice of your specialist.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- TIPS -->
+<section class="tips-section">
+  <div class="container">
+    <div class="fade-up">
+      <p class="section-eyebrow">Wearing heels well</p>
+      <h2 class="section-title">Small habits that make<br>heels feel easier.</h2>
+      <p class="section-lead">None of this is about lasting longer for its own sake. It is about protecting your feet, ankles and back so that heels stay something you choose.</p>
+    </div>
+    <div class="tips-grid fade-up d1">
+      <div class="tip">
+        <div class="tip-num">01</div>
+        <div class="tip-title">Break the time up</div>
+        <div class="tip-body">Ten minutes out of your heels every couple of hours takes the pressure off the ball of your foot and lets your ankles relax. Keep flats or a lower heel within reach.</div>
+      </div>
+      <div class="tip">
+        <div class="tip-num">02</div>
+        <div class="tip-title">Stretch your calves</div>
+        <div class="tip-body">Stand on a step with your heels hanging off the edge and lower them slowly, hold for 30 seconds. Or press your hands against a wall and stretch one calf back at a time. It takes the load off your arch.</div>
+      </div>
+      <div class="tip">
+        <div class="tip-num">03</div>
+        <div class="tip-title">Alternate your heights</div>
+        <div class="tip-body">Wearing the same heel height every day repeats the same strain. Dropping to a lower heel after lunch changes which muscles and joints carry the load.</div>
+      </div>
+      <div class="tip">
+        <div class="tip-num">04</div>
+        <div class="tip-title">Choose a wider heel for long days</div>
+        <div class="tip-body">A block or column heel spreads your weight over a wider base; a stiletto concentrates it. Save the stiletto and the tallest heels for shorter stretches.</div>
+      </div>
+      <div class="tip">
+        <div class="tip-num">05</div>
+        <div class="tip-title">Keep flats in your bag</div>
+        <div class="tip-body">The included flat covers are what Mestrae was built around. Carry them with you, and switch before your feet ask for it.</div>
+      </div>
+      <div class="tip">
+        <div class="tip-num">06</div>
+        <div class="tip-title">Never drive in heels</div>
+        <div class="tip-body">Even 2.5 inches changes how your foot reaches the pedals. Switch to flats before you get behind the wheel.</div>
+      </div>
+      <div class="tip">
+        <div class="tip-num">07</div>
+        <div class="tip-title">Listen to the warning signs</div>
+        <div class="tip-body">Numbness, tingling, sharp pain, or a burning feeling in the ball of the foot is a signal to stop, not to push through. Nobody wears heels well when they are in pain.</div>
+      </div>
+      <div class="tip">
+        <div class="tip-num">08</div>
+        <div class="tip-title">You are not locked into one height</div>
+        <div class="tip-body">That is the whole point of Mestrae. Going from 3.5 inches in the morning to flats at lunch is not giving up. It is how you last.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Mestrae</div>
+        <p class="footer-tagline">Interchangeable heels built for the way women actually live. Est. 2016, Kuala Lumpur.</p>
+        <div class="footer-social">
+          <a href="https://instagram.com" target="_blank">Instagram</a>
+          <a href="https://mestrae.substack.com" target="_blank">Substack</a>
+          <a href="https://www.youtube.com/channel/UCxHOxnBYmGdhOZ-XzTzIYOQ" target="_blank">YouTube</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Shop</div>
+        <ul class="footer-links">
+          <li><a href="shop.html">All styles</a></li>
+          <li><a href="shop.html?filter=heels">Heel sets</a></li>
+          <li><a href="size-guide.html">Size guide</a></li>
+          <li><a href="shipping.html">Shipping</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Tools</div>
+        <ul class="footer-links">
+          <li><a href="calculator.html">Heel calculator</a></li>
+          <li><a href="quiz.html">Style quiz</a></li>
+          <li><a href="size-guide.html">Size guide</a></li>
+          <li><a href="timer.html" class="hl">Comfort timer</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Support</div>
+        <ul class="footer-links">
+          <li><a href="contact.html">Contact us</a></li>
+          <li><a href="where-we-are.html">Where we are</a></li>
+          <li><a href="care.html">Care guide</a></li>
+          <li><a href="mailto:info@mestrae.com">info@mestrae.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">&copy; 2026 Mestrae. All rights reserved.</p>
+      <ul class="footer-legal">
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="terms.html">Terms</a></li>
+        <li><a href="shipping.html">Shipping &amp; Returns</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const HEIGHTS = {
+    flat: {
+      label: 'Flats / 1.5"',
+      first: 180,
+      every: 60,
+      remind: 'Three hours in flats and low heels. A few minutes out of them, rolling your ankles and stretching your calves, will keep the rest of the day easy.'
+    },
+    '20': {
+      label: '2" heels',
+      first: 150,
+      every: 45,
+      remind: 'Two and a half hours in 2-inch heels. Take 10 minutes in flats or a lower heel, and stretch your calves.'
+    },
+    '25': {
+      label: '2.5" heels',
+      first: 120,
+      every: 45,
+      remind: 'Two hours in 2.5-inch heels. Switch to flats for 10 minutes, roll your ankles and stretch your calves.'
+    },
+    '35': {
+      label: '3.5" heels',
+      first: 90,
+      every: 30,
+      remind: 'Ninety minutes in 3.5-inch heels. This is the right moment for 10 minutes in flats. Your feet, ankles and back will thank you.'
+    }
+  };
+
+  const STORAGE = 'mestrae_comfort_timer_v1';
+  const RING_C = 2 * Math.PI * 104;
+  const MIN = 60000;
+
+  function todayKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  let state = {
+    running: false,
+    sessionMs: 0,
+    lastTick: 0,
+    height: '25',
+    sound: true,
+    alertAtMs: HEIGHTS['25'].first * MIN,
+    alertShowing: false,
+    dayKey: todayKey(),
+    dayMs: 0
+  };
+
+  let audioCtx = null;
+  let sinceSave = 0;
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE);
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      const wasRunning = !!s.running;
+      Object.keys(state).forEach(k => { if (s[k] !== undefined) state[k] = s[k]; });
+      if (!HEIGHTS[state.height]) state.height = '25';
+      if (state.dayKey !== todayKey()) { state.dayKey = todayKey(); state.dayMs = 0; }
+      state.alertShowing = false;
+      state.alertAtMs = Math.max(1, Number(state.alertAtMs) || HEIGHTS[state.height].first * MIN);
+      state.sessionMs = Math.max(0, Number(state.sessionMs) || 0);
+      state.dayMs = Math.max(0, Number(state.dayMs) || 0);
+      if (wasRunning) {
+        // If the page was closed for more than 30 minutes, don't count the gap.
+        const gap = Date.now() - (Number(state.lastTick) || Date.now());
+        if (gap < 30 * MIN && gap >= 0) {
+          state.running = true;
+          // keep lastTick so the gap is added on the next tick
+        } else {
+          state.running = false;
+          state.lastTick = 0;
+        }
+      } else {
+        state.running = false;
+      }
+    } catch (e) { /* storage unavailable: run in memory */ }
+  }
+
+  function save() {
+    try {
+      const copy = Object.assign({}, state, { alertShowing: false });
+      localStorage.setItem(STORAGE, JSON.stringify(copy));
+    } catch (e) {}
+  }
+
+  function nextThreshold(ms, h) {
+    const c = HEIGHTS[h];
+    const t = c.first * MIN;
+    if (ms < t) return t;
+    const over = ms - t;
+    const step = c.every * MIN;
+    return t + (Math.floor(over / step) + 1) * step;
+  }
+
+  function fmtClock(ms) {
+    const total = Math.floor(ms / 1000);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    const p = n => String(n).padStart(2, '0');
+    return p(h) + ':' + p(m) + ':' + p(s);
+  }
+
+  function fmtMins(m) {
+    if (m >= 60) {
+      const h = Math.floor(m / 60), r = m % 60;
+      if (r === 0) return h + (h === 1 ? ' hour' : ' hours');
+      return h + ' h ' + r + ' min';
+    }
+    return m + ' min';
+  }
+
+  function fmtDuration(ms) {
+    const m = Math.floor(ms / MIN);
+    if (m < 1) return '0 min';
+    if (m < 60) return m + ' min';
+    const h = Math.floor(m / 60), r = m % 60;
+    return r === 0 ? h + ' h' : h + ' h ' + r + ' min';
+  }
+
+  function chime() {
+    if (!state.sound) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      [880, 1108.73].forEach((f, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.value = f;
+        const t0 = now + i * 0.3;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(0.16, t0 + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.7);
+        o.connect(g).connect(audioCtx.destination);
+        o.start(t0);
+        o.stop(t0 + 0.75);
+      });
+    } catch (e) {}
+  }
+
+  function vibrate() {
+    try { if (navigator.vibrate) navigator.vibrate([200, 120, 200]); } catch (e) {}
+  }
+
+  function fireAlert() {
+    state.alertShowing = true;
+    chime();
+    vibrate();
+  }
+
+  function tick() {
+    if (!state.running) return;
+    const now = Date.now();
+    const delta = Math.max(0, now - state.lastTick);
+    state.lastTick = now;
+    const k = todayKey();
+    if (k !== state.dayKey) { state.dayKey = k; state.dayMs = 0; }
+    state.sessionMs += delta;
+    state.dayMs += delta;
+    if (!state.alertShowing && state.sessionMs >= state.alertAtMs) fireAlert();
+    sinceSave += delta;
+    if (sinceSave > 5000) { sinceSave = 0; save(); }
+    render();
+  }
+
+  function render() {
+    const cfg = HEIGHTS[state.height];
+    const card = document.getElementById('timer-card');
+    const statusEl = document.getElementById('timer-status');
+    const timeEl = document.getElementById('timer-time');
+    const subEl = document.getElementById('timer-sub');
+    const toggleBtn = document.getElementById('btn-toggle');
+    const alertEl = document.getElementById('comfort-alert');
+    const ring = document.getElementById('ring-progress');
+
+    timeEl.textContent = fmtClock(state.sessionMs);
+
+    if (state.alertShowing) {
+      statusEl.textContent = 'Time for a break';
+    } else if (state.running) {
+      statusEl.textContent = cfg.label;
+    } else if (state.sessionMs > 0) {
+      statusEl.textContent = 'Paused';
+    } else {
+      statusEl.textContent = 'Ready when you are';
+    }
+
+    if (state.alertShowing) {
+      subEl.textContent = 'Take a few minutes in flats';
+    } else {
+      const nextM = Math.round(state.alertAtMs / MIN);
+      subEl.textContent = 'Comfort reminder at ' + fmtMins(nextM);
+    }
+
+    toggleBtn.textContent = state.running ? 'Pause' : (state.sessionMs > 0 ? 'Resume' : 'Start');
+
+    card.classList.toggle('alert', !!state.alertShowing);
+    alertEl.classList.toggle('show', !!state.alertShowing);
+    if (state.alertShowing) document.getElementById('alert-text').textContent = cfg.remind;
+
+    const frac = state.alertShowing ? 1 : Math.min(1, state.sessionMs / state.alertAtMs);
+    ring.style.strokeDasharray = RING_C;
+    ring.style.strokeDashoffset = RING_C * (1 - frac);
+
+    document.getElementById('today-total').textContent = fmtDuration(state.dayMs);
+
+    document.querySelectorAll('.height-chip').forEach(c => c.classList.toggle('active', c.dataset.h === state.height));
+    document.querySelectorAll('#window-list li').forEach(li => li.classList.toggle('active', li.dataset.h === state.height));
+  }
+
+  function toggleTimer() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+    }
+    if (state.running) {
+      state.running = false;
+    } else {
+      state.running = true;
+      state.lastTick = Date.now();
+    }
+    save();
+    render();
+  }
+
+  function resetSession() {
+    state.running = false;
+    state.sessionMs = 0;
+    state.alertShowing = false;
+    state.alertAtMs = HEIGHTS[state.height].first * MIN;
+    state.lastTick = 0;
+    save();
+    render();
+  }
+
+  function dismissAlert() {
+    state.alertShowing = false;
+    state.alertAtMs = nextThreshold(state.sessionMs, state.height);
+    save();
+    render();
+  }
+
+  function setHeight(h) {
+    if (!HEIGHTS[h]) return;
+    state.height = h;
+    state.alertShowing = false;
+    state.alertAtMs = nextThreshold(state.sessionMs, h);
+    save();
+    render();
+  }
+
+  function toggleMenu() {
+    const links = document.querySelector('.nav-links');
+    const open = links.style.display === 'flex';
+    Object.assign(links.style, { display: open ? 'none' : 'flex', flexDirection: 'column', position: 'absolute', top: '100%', left: '0', right: '0', background: '#1E2B2C', padding: '16px 24px', gap: '20px', zIndex: '99' });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    load();
+
+    document.getElementById('btn-toggle').addEventListener('click', toggleTimer);
+    document.getElementById('btn-reset').addEventListener('click', resetSession);
+    document.getElementById('btn-dismiss').addEventListener('click', dismissAlert);
+    document.getElementById('btn-break').addEventListener('click', resetSession);
+
+    document.querySelectorAll('.height-chip').forEach(chip => {
+      chip.addEventListener('click', () => setHeight(chip.dataset.h));
+    });
+
+    const soundToggle = document.getElementById('sound-toggle');
+    soundToggle.checked = !!state.sound;
+    soundToggle.addEventListener('change', () => { state.sound = soundToggle.checked; save(); if (state.sound) chime(); });
+
+    render();
+    setInterval(tick, 250);
+
+    // Save when the page is hidden or closed so time is kept.
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { tick(); save(); } else { tick(); render(); } });
+    window.addEventListener('pagehide', save);
+    document.addEventListener('click', () => { if (state.running) save(); }, { passive: true });
+
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+    }
+  });
+</script>
+</body>
+</html>
