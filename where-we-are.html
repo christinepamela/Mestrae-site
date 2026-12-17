@@ -103,6 +103,10 @@
     .letter-sign { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--border); }
     .letter-sign-name { font-size: 16px; font-weight: 500; color: var(--ink); }
     .letter-sign-title { font-size: 13px; color: var(--slate); margin-top: 4px; }
+    .note-card { background: #fff; border: 0.5px solid var(--border); border-left: 2px solid var(--pink); padding: 40px 64px; max-width: 760px; margin-top: 24px; }
+    .note-date { font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; }
+    .note-body p { font-size: 15px; color: var(--slate); line-height: 1.9; margin-bottom: 20px; }
+    .note-body p:last-child { margin-bottom: 0; }
 
     /* COMMITMENT */
     .commitment-section { background: var(--primary); padding: 80px 0; }
@@ -178,7 +182,7 @@
       .timeline-year { padding: 24px 16px 24px 0; }
       .commit-grid { grid-template-columns: 1fr; gap: 40px; }
       .contact-inner { grid-template-columns: 1fr; gap: 40px; }
-      .letter-card { padding: 32px 24px; }
+      .letter-card, .note-card { padding: 32px 24px; }
       .footer-grid { grid-template-columns: 1fr 1fr; gap: 28px; }
       .progress-grid { grid-template-columns: 1fr 1fr; }
     }
@@ -193,7 +197,7 @@
 
 <!-- ANNOUNCEMENT -->
 <div id="announcement">
-  Rebuilding with purpose. Launching January 31, 2027.
+  Rebuilding with purpose. Shop opening Q2 2027.
   <a href="where-we-are.html">Read our update &rarr;</a>
 </div>
 
@@ -220,7 +224,7 @@
       <p class="eyebrow">Transparency update</p>
       <h1 class="page-title">Where we are.<br><em>Honestly.</em></h1>
       <p class="page-subtitle">This page exists because you deserve to know what happened, where things stand, and what comes next. We update it every month.</p>
-      <p class="last-updated">Last updated: September 2026</p>
+      <p class="last-updated">Last updated: December 2026</p>
     </div>
   </div>
 </section>
@@ -235,39 +239,39 @@
     <div class="progress-grid fade-up d1">
 
       <div class="progress-card">
-        <div class="progress-card-label">Customer refunds</div>
+        <div class="progress-card-label">Repayments / refunds</div>
         <div class="progress-card-title">Repaying everyone who waited</div>
-        <div class="progress-track"><div class="progress-fill pink" style="width:30%"></div></div>
-        <div class="progress-pct pink">30%</div>
-        <div class="progress-meta">We are working through all affected orders from 2020 and 2021, starting with those who have waited the longest. The timeline has moved to December 2026 to ensure every refund is processed carefully.</div>
-        <div class="progress-target">Target: December 2026</div>
+        <div class="progress-track"><div class="progress-fill pink" style="width:50%"></div></div>
+        <div class="progress-pct pink">50%</div>
+        <div class="progress-meta">We are working through all affected orders from 2020 and 2021, starting with those who have waited the longest. The timeline has moved to 31 March 2027 to ensure every repayment and refund is processed carefully.</div>
+        <div class="progress-target">Target: 31 March 2027</div>
       </div>
 
       <div class="progress-card">
         <div class="progress-card-label">Website &amp; shop</div>
         <div class="progress-card-title">New store, tools, and brand</div>
-        <div class="progress-track"><div class="progress-fill" style="width:40%"></div></div>
-        <div class="progress-pct">40%</div>
+        <div class="progress-track"><div class="progress-fill" style="width:50%"></div></div>
+        <div class="progress-pct">50%</div>
         <div class="progress-meta">The home page and key tools are live. The shop, checkout flow, and remaining pages are in development.</div>
-        <div class="progress-target">Live: January 31, 2027</div>
+        <div class="progress-target">Live: Q2 2027</div>
       </div>
 
       <div class="progress-card">
         <div class="progress-card-label">Open source release</div>
         <div class="progress-card-title">Sharing Prototype 1 &amp; 2 designs</div>
-        <div class="progress-track"><div class="progress-fill sage" style="width:15%"></div></div>
-        <div class="progress-pct sage">15%</div>
+        <div class="progress-track"><div class="progress-fill sage" style="width:70%"></div></div>
+        <div class="progress-pct sage">70%</div>
         <div class="progress-meta">Engineering documentation is underway. When ready, the designs will be hosted on OwnIt by Rangkai as a free open-source platform.</div>
         <div class="progress-target">Release: Q1 2027</div>
       </div>
 
       <div class="progress-card">
         <div class="progress-card-label">New shoe technology</div>
-        <div class="progress-card-title">Prototype 3, redesigned from scratch</div>
-        <div class="progress-track"><div class="progress-fill sage" style="width:8%"></div></div>
-        <div class="progress-pct sage">8%</div>
-        <div class="progress-meta">Better engineering, better fit, wider size range. Prototyping is far more affordable now than it was a few years ago, and we are making full use of that.</div>
-        <div class="progress-target">Dev begins: Q1 2027</div>
+        <div class="progress-card-title">Prototype 3 and a multi-sensor prototype</div>
+        <div class="progress-track"><div class="progress-fill sage" style="width:20%"></div></div>
+        <div class="progress-pct sage">20%</div>
+        <div class="progress-meta">A new prototype with multiple sensors that mimics how a human feels while wearing it, alongside digital twin modelling to improve the designs. This is moving slowly while the finances recover.</div>
+        <div class="progress-target">In development</div>
       </div>
 
     </div>
@@ -378,10 +382,10 @@
         <div class="timeline-content">
           <div class="tl-phase">The comeback</div>
           <div class="tl-title">Refunding, rebuilding, returning</div>
-          <div class="tl-body">Financial struggles are resolving. Refunds are being processed. The new website is in development. The open source release of Prototype 1 and 2 is being planned for Q1 2027, Prototype 3 engineering begins in early 2027, and the shop opens on January 31, 2027. This is Mestrae rebuilt properly.</div>
+          <div class="tl-body">Financial struggles are resolving. Repayments and refunds are being processed, with a revised target of 31 March 2027. The new website is in development. The open source release of Prototype 1 and 2 is being planned for Q1 2027, and the shop opens in Q2 2027. This is Mestrae rebuilt properly.</div>
           <div class="tl-tags">
-            <span class="tl-tag highlight">Refunds by December</span>
-            <span class="tl-tag highlight">Shop opens Jan 31</span>
+            <span class="tl-tag highlight">Repayments by 31 Mar 2027</span>
+            <span class="tl-tag highlight">Shop opens Q2 2027</span>
             <span class="tl-tag highlight">Open source Q1 2027</span>
           </div>
         </div>
@@ -400,7 +404,7 @@
     </div>
     <div class="letter-card fade-up d1">
       <div class="letter-header">
-        <div class="letter-from">Pam Chandrakasan Founder, Mestrae</div>
+        <div class="letter-from">Pam Chandrakasan &middot; Founder, Mestrae</div>
         <div class="letter-title">To everyone who has waited,<br>believed, and stayed.</div>
       </div>
       <div class="letter-body">
@@ -421,6 +425,14 @@
         <div class="letter-sign-title">Founder &amp; CEO, Mestrae &middot; Kuala Lumpur</div>
       </div>
     </div>
+    <div class="note-card fade-up d2">
+      <div class="note-date">17 December 2026</div>
+      <div class="note-body">
+        <p>I am still working constantly to get us out of the red, and it is taking longer than I would like. I have learned that my expectations of when things will be finished often run well ahead of what can actually be delivered, and I would rather say that plainly than keep setting dates I cannot be sure of.</p>
+        <p>To our lenders, repayments are now extended to 31 March 2027. Customer refunds are on the same timeline, also 31 March 2027, and are now 50% done.</p>
+        <p>As for the shoes, I am working on a new prototype with multiple sensors that mimics how a human feels while wearing it, alongside digital twin modelling to improve the designs. This is moving slowly. Once the finances are back to ground zero, I will be able to move the prototypes into testing and production much faster.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -432,7 +444,7 @@
     </div>
     <div class="commit-grid">
       <div class="fade-up d1">
-        <h2 class="commit-title">Our commitments<br>for 2026</h2>
+        <h2 class="commit-title">Our commitments</h2>
         <p class="commit-body">These are the specific things we are working toward, month by month, in order.</p>
         <ul class="commit-list">
           <li>
@@ -443,7 +455,7 @@
           </li>
           <li>
             <div class="commit-check"></div>
-            All affected customers will be refunded by December 2026
+            Repayments to lenders and refunds to all affected customers will be completed by 31 March 2027
           </li>
           <li>
             <div class="commit-check"></div>
@@ -451,11 +463,11 @@
           </li>
           <li>
             <div class="commit-check"></div>
-            The shop, checkout flow, and payment system will be live by January 31, 2027
+            The shop, checkout flow, and payment system will be live in Q2 2027
           </li>
           <li>
             <div class="commit-check"></div>
-            Prototype 3 development begins in early 2027
+            Prototype 3 is in development, with a new multi-sensor prototype and digital twin modelling
           </li>
           <li>
             <div class="commit-check"></div>
@@ -465,16 +477,10 @@
       </div>
       <div class="commit-dates fade-up d2">
         <div class="commit-date-item">
-          <div class="cd-month">Now through December 2026</div>
-          <div class="cd-action">Refunds processing &amp; site build</div>
-          <div class="cd-detail">Customer refunds are being processed. The shop, product pages, and remaining tools are in development for a January 2027 launch.</div>
+          <div class="cd-month">Now through March 2027</div>
+          <div class="cd-action">Repayments, refunds &amp; site build</div>
+          <div class="cd-detail">Repayments and refunds are being processed. The shop, product pages, and remaining tools are in development for a Q2 2027 launch.</div>
           <span class="cd-status in-progress">In progress</span>
-        </div>
-        <div class="commit-date-item">
-          <div class="cd-month">December 2026</div>
-          <div class="cd-action">All refunds complete</div>
-          <div class="cd-detail">Every affected customer from the 2020 to 2021 period repaid in full.</div>
-          <span class="cd-status upcoming">Upcoming</span>
         </div>
         <div class="commit-date-item">
           <div class="cd-month">Q1 2027</div>
@@ -483,16 +489,22 @@
           <span class="cd-status upcoming">Upcoming</span>
         </div>
         <div class="commit-date-item">
-          <div class="cd-month">Q1 2027</div>
-          <div class="cd-action">Prototype 3 begins</div>
-          <div class="cd-detail">New engineering begins for better fit, a wider size range, and an improved mechanism. Planning begins late 2026.</div>
+          <div class="cd-month">31 March 2027</div>
+          <div class="cd-action">Repayments and refunds complete</div>
+          <div class="cd-detail">Lender repayments extended to this date, and every affected customer from the 2020 to 2021 period repaid in full.</div>
           <span class="cd-status upcoming">Upcoming</span>
         </div>
         <div class="commit-date-item">
-          <div class="cd-month">January 31, 2027</div>
+          <div class="cd-month">Q2 2027</div>
           <div class="cd-action">Shop opens</div>
           <div class="cd-detail">Mestrae relaunches. Early adopters from the original community are invited back first.</div>
-          <span class="cd-status upcoming">Launch day</span>
+          <span class="cd-status upcoming">Launch</span>
+        </div>
+        <div class="commit-date-item">
+          <div class="cd-month">In development</div>
+          <div class="cd-action">Sensor prototype and digital twin</div>
+          <div class="cd-detail">A new prototype with multiple sensors that mimics how a human feels while wearing it, alongside digital twin modelling to improve the designs. Progress depends on getting the finances back to ground zero.</div>
+          <span class="cd-status in-progress">In progress</span>
         </div>
       </div>
     </div>
